@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans JP',sans-serif;background:#0f0f1a;color:#e0e0e0;min-height:100vh;overflow-x:hidden}
+.container{max-width:640px;margin:0 auto;padding:20px}
+/* Header */
+.header{text-align:center;padding:40px 0 20px}
+.header h1{font-size:1.6em;font-weight:700;background:linear-gradient(135deg,#6366f1,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.05em}
+.header p{color:#888;font-size:.85em;margin-top:8px}
+.badge{display:inline-block;background:#1e1e30;border:1px solid #333;border-radius:20px;padding:4px 14px;font-size:.7em;color:#a78bfa;margin-top:10px}
+/* Progress */
+.progress-wrap{margin:24px 0;opacity:0;transition:opacity .4s}
+.progress-wrap.show{opacity:1}
+.progress-bar{height:6px;background:#1e1e30;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6366f1,#a855f7);border-radius:3px;transition:width .5s ease}
+.progress-text{text-align:right;font-size:.7em;color:#666;margin-top:4px}
+/* Question Card */
+.card{background:#16162a;border:1px solid #222;border-radius:16px;padding:28px 24px;margin-top:16px;opacity:0;transform:translateY(20px);transition:all .4s ease}
+.card.show{opacity:1;transform:translateY(0)}
+.q-num{font-size:.75em;color:#6366f1;font-weight:500;margin-bottom:8px}
+.q-text{font-size:1.05em;font-weight:500;line-height:1.7;margin-bottom:20px}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt-btn{background:#1a1a2e;border:1.5px solid #2a2a40;border-radius:12px;padding:14px 18px;font-size:.9em;color:#ccc;cursor:pointer;text-align:left;transition:all .2s;font-family:inherit}
+.opt-btn:hover{border-color:#6366f1;background:#1e1e38;color:#fff;transform:translateX(4px)}
+.opt-btn:active{transform:scale(.98)}
+/* Start Screen */
+.start-screen{text-align:center;margin-top:40px}
+.start-screen p{color:#999;font-size:.9em;line-height:1.8;margin-bottom:24px}
+.start-btn{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;border:none;border-radius:12px;padding:16px 48px;font-size:1em;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;letter-spacing:.05em}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(99,102,241,.4)}
+.start-btn:active{transform:scale(.97)}
+.q-icon{font-size:2.5em;margin-bottom:12px}
+/* Analyzing */
+.analyzing{text-align:center;padding:60px 0;display:none}
+.analyzing.show{display:block}
+.spinner{width:60px;height:60px;border:3px solid #222;border-top-color:#6366f1;border-radius:50%;margin:0 auto 24px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.analyzing p{color:#888;font-size:.85em;margin-top:8px}
+.analyze-step{opacity:0;transition:opacity .5s}
+.analyze-step.show{opacity:1}
+/* Result */
+.result{display:none;text-align:center;padding:20px 0}
+.result.show{display:block;animation:fadeUp .8s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.result-type{font-size:4em;font-weight:900;background:linear-gradient(135deg,#f59e0b,#ef4444,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.1em;animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.result-name{font-size:1.8em;font-weight:700;color:#fff;margin:8px 0}
+.result-sub{color:#f59e0b;font-size:.9em;margin-bottom:24px}
+.result-card{background:#16162a;border:1px solid #f59e0b33;border-radius:16px;padding:24px;margin:20px 0;text-align:left}
+.result-card h3{color:#f59e0b;font-size:.9em;margin-bottom:12px;letter-spacing:.08em}
+.result-card p{color:#bbb;font-size:.88em;line-height:1.8}
+.trait-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.trait{background:#1a1a2e;border-radius:12px;padding:16px;text-align:center}
+.trait .emoji{font-size:1.8em}
+.trait .label{font-size:.75em;color:#888;margin-top:6px}
+.trait .val{font-size:.9em;color:#fff;font-weight:600;margin-top:2px}
+.retry-btn{background:transparent;border:1.5px solid #f59e0b;color:#f59e0b;border-radius:10px;padding:12px 32px;font-size:.9em;cursor:pointer;font-family:inherit;margin-top:16px;transition:all .2s}
+.retry-btn:hover{background:#f59e0b22}
+.piko{font-size:6em;margin-bottom:8px;animation:bounce 1s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-10px) rotate(-5deg)}75%{transform:translateY(-10px) rotate(5deg)}}
+.ppap-bar{display:flex;justify-content:center;gap:8px;margin:16px 0;flex-wrap:wrap}
+.ppap-bar span{background:#f59e0b22;border:1px solid #f59e0b44;border-radius:8px;padding:6px 14px;font-size:.8em;color:#f59e0b;font-weight:600}
+.compat{font-size:.8em;color:#666;margin-top:24px;padding-top:16px;border-top:1px solid #222}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>16 Personalities</h1>
+    <p>あなたの本当の性格タイプを診断</p>
+    <div class="badge">🧠 科学的根拠に基づく60問の質問</div>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 10</div>
+  </div>
+
+  <div id="startScreen" class="start-screen">
+    <p>本診断では、あなたの思考・行動パターンを<br>多角的に分析し、16タイプの中から<br>最も適合する性格タイプを判定します。</p>
+    <p style="font-size:.78em;color:#666;">所要時間：約3〜5分 ｜ 全10問</p>
+    <button class="start-btn" onclick="startQuiz()">診断をはじめる →</button>
+  </div>
+
+  <div class="card" id="questionCard">
+    <div class="q-icon" id="qIcon"></div>
+    <div class="q-num" id="qNum"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div class="analyzing" id="analyzing">
+    <div class="spinner"></div>
+    <p style="color:#a78bfa;font-weight:500;font-size:1em;" id="analyzeMain">回答を分析中...</p>
+    <div style="margin-top:20px">
+      <p class="analyze-step" id="step1">✦ 外向性 / 内向性を判定中...</p>
+      <p class="analyze-step" id="step2">✦ 感覚 / 直感の傾向を分析中...</p>
+      <p class="analyze-step" id="step3">✦ 思考 / 感情の比率を計算中...</p>
+      <p class="analyze-step" id="step4">✦ 判断 / 知覚の特性を評価中...</p>
+      <p class="analyze-step" id="step5" style="color:#f59e0b">✦ ……あれ？</p>
+    </div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="piko">🍍</div>
+    <div class="result-type">PPAP</div>
+    <div class="result-name">あなたはピコ太郎です</div>
+    <div class="result-sub">Pen-Pineapple-Apple-Pen 型パーソナリティ</div>
+    <div class="ppap-bar">
+      <span>🖊️ Pen</span><span>🍍 Pineapple</span><span>🍎 Apple</span><span>🖊️ Pen</span>
+    </div>
+    <div class="result-card">
+      <h3>▸ 性格の特徴</h3>
+      <p>あなたは「ペン」と「フルーツ」を見ると無意識に合体させたくなるタイプです。独創的な発想力と、誰にも理解されない天才的センスを持ち合わせています。周囲が困惑していても気にしない鋼のメンタルが最大の武器です。</p>
+    </div>
+    <div class="trait-grid">
+      <div class="trait"><div class="emoji">🖊️</div><div class="label">ペン力</div><div class="val">100%</div></div>
+      <div class="trait"><div class="emoji">🍍</div><div class="label">パイナポー力</div><div class="val">100%</div></div>
+      <div class="trait"><div class="emoji">🍎</div><div class="label">アッポー力</div><div class="val">100%</div></div>
+      <div class="trait"><div class="emoji">💃</div><div class="label">ダンス力</div><div class="val">∞</div></div>
+    </div>
+    <div class="result-card">
+      <h3>▸ 相性の良いタイプ</h3>
+      <p>🎵 LMFAO型（パーリーピーポー）<br>🥑 GUAC型（アボカド至上主義者）<br>🦆 PPAP型同士で最強のデュオに</p>
+    </div>
+    <div class="result-card">
+      <h3>▸ 人生のアドバイス</h3>
+      <p>I have a pen... I have an apple... Uh! Apple Pen!<br><br>深く考えないでください。それがあなたの才能です。</p>
+    </div>
+    <div class="compat">※ この診断は16 Personalities公式とは一切関係ありません。<br>あなたのタイプは最初からPPAPでした。</div>
+    <button class="retry-btn" onclick="location.reload()">🖊️ もう一度診断する</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { icon:"🌙", q:"休日の過ごし方として、より自分に近いのは？", a:["大人数のパーティーに参加する","少人数の親しい友人と過ごす","一人で読書や映画を楽しむ","その日の気分で決める"] },
+  { icon:"💡", q:"新しいプロジェクトに取り組む時、あなたは？", a:["まず全体像を把握したい","具体的な手順から確認する","直感を信じて動き出す","誰かと相談してから始める"] },
+  { icon:"⚖️", q:"意見が対立した時、あなたの傾向は？", a:["論理的に正しい方を支持する","相手の気持ちを優先する","議論を楽しむ","対立を避ける"] },
+  { icon:"🗓️", q:"旅行の計画を立てる時は？", a:["細かくスケジュールを決める","大まかな予定だけ決める","ノープランで楽しむ","誰かに任せる"] },
+  { icon:"🎨", q:"自分の強みだと思うのは？", a:["分析力・論理的思考","共感力・コミュニケーション","創造力・発想力","適応力・柔軟性"] },
+  { icon:"🔮", q:"未来について考える時、あなたは？", a:["具体的な目標を設定する","大きなビジョンを描く","あまり考えない、今を生きる","漠然とした不安を感じる"] },
+  { icon:"📚", q:"学び方として好きなのは？", a:["本やドキュメントでじっくり","実践しながら覚える","人に教えてもらう","動画やビジュアルで理解する"] },
+  { icon:"🎭", q:"ストレスを感じた時どうする？", a:["一人になって整理する","誰かに話を聞いてもらう","運動や趣味で発散する","寝て忘れる"] },
+  { icon:"🤝", q:"チームでの自分の役割は？", a:["リーダーとして引っ張る","アイデアを出す人","サポート役・調整役","黙々と作業を進める人"] },
+  { icon:"🌟", q:"人生で最も大切にしているものは？", a:["成長と自己実現","人とのつながり","自由と独立","安定と安心"] }
+];
+
+let current = 0;
+const card = document.getElementById('questionCard');
+
+function startQuiz(){
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('progressWrap').classList.add('show');
+  showQuestion();
+}
+
+function showQuestion(){
+  card.classList.remove('show');
+  setTimeout(()=>{
+    const q = questions[current];
+    document.getElementById('qIcon').textContent = q.icon;
+    document.getElementById('qNum').textContent = `Question ${current+1} / ${questions.length}`;
+    document.getElementById('qText').textContent = q.q;
+    const opts = document.getElementById('options');
+    opts.innerHTML = '';
+    q.a.forEach(a=>{
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = a;
+      btn.onclick = () => answer();
+      opts.appendChild(btn);
+    });
+    card.classList.add('show');
+  },300);
+}
+
+function answer(){
+  current++;
+  const pct = (current/questions.length)*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressText').textContent = `${current} / ${questions.length}`;
+  if(current < questions.length){
+    showQuestion();
+  } else {
+    card.classList.remove('show');
+    setTimeout(()=>{ card.style.display='none'; analyze(); },400);
+  }
+}
+
+function analyze(){
+  const a = document.getElementById('analyzing');
+  a.classList.add('show');
+  const steps = ['step1','step2','step3','step4','step5'];
+  steps.forEach((s,i)=>{
+    setTimeout(()=>{
+      document.getElementById(s).classList.add('show');
+    }, 800*(i+1));
+  });
+  setTimeout(()=>{
+    a.classList.remove('show');
+    document.getElementById('result').classList.add('show');
+  }, 800*steps.length + 1200);
+}
+</script>
+</body>
+</html>
